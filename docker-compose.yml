@@ -1,0 +1,31 @@
+services:
+
+  backend:
+    build: ./backend
+    container_name: daily-todo-backend
+    restart: unless-stopped
+    environment:
+      - DB_PATH=/data/todos.db
+    volumes:
+      - todo-data:/data
+    ports:
+      - "8000:8000"        # optional: direct access for debugging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: daily-todo-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"          # access at http://localhost:5173
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  todo-data:               # persists your SQLite database across restarts
+    driver: local

@@ -1,0 +1,22 @@
+services:
+
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend:/app          # hot reload via uvicorn --reload
+      - todo-data:/data
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - DB_PATH=/data/todos.db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules       # keep container's node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://backend:8000
